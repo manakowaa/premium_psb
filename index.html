@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Premium Wealth Portfolio</title>
+
+<!-- Шрифт Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* ===============================
+   БАЗОВЫЕ НАСТРОЙКИ
+================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin:0;
+    padding:30px;
+    background:#0B0E14;
+    color:#ffffff;
+    font-family:'Inter',sans-serif;
+}
+
+h1,h2,h3 {
+    font-weight:600;
+}
+
+.container {
+    max-width:1400px;
+    margin:auto;
+}
+
+
+/* ===============================
+   АНИМАЦИЯ ПОЯВЛЕНИЯ
+================================ */
+
+.fade {
+    opacity:0;
+    transform:translateY(20px);
+    animation:show .8s forwards;
+}
+
+@keyframes show {
+    to {
+        opacity:1;
+        transform:none;
+    }
+}
+
+
+/* ===============================
+   КАРТОЧКИ
+================================ */
+
+.card {
+    background:#1A1F2B;
+    border-radius:18px;
+    padding:25px;
+    margin-bottom:25px;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.35);
+}
+
+
+/* ===============================
+   HEADER
+================================ */
+
+.header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+
+.logo {
+    font-size:26px;
+    letter-spacing:1px;
+}
+
+
+/* ===============================
+   ИТОГО ПОРТФЕЛЯ
+================================ */
+
+.summary {
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+
+.metric {
+    background:#11151f;
+    border-radius:14px;
+    padding:20px;
+}
+
+
+.metric span {
+    display:block;
+    color:#9AA4B2;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+
+.value {
+    font-size:28px;
+    font-weight:700;
+}
+
+
+.green {
+    color:#00C853;
+}
+
+.red {
+    color:#FF5252;
+}
+
+
+/* ===============================
+   ГРАФИКИ
+================================ */
+
+.charts {
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(400px,1fr));
+    gap:25px;
+}
+
+
+canvas {
+    max-height:350px;
+}
+
+
+/* ===============================
+   ТАБЛИЦА АКТИВОВ
+================================ */
+
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+
+th {
+    text-align:left;
+    color:#8E99A8;
+    font-size:13px;
+}
+
+
+td,th {
+    padding:14px;
+    border-bottom:
+    1px solid rgba(255,255,255,.05);
+}
+
+
+/* ===============================
+   AI ASSISTANT
+================================ */
+
+.ai-box textarea,
+.ai-box input {
+
+    width:100%;
+    background:#11151f;
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    color:white;
+    margin-bottom:15px;
+
+}
+
+
+button {
+
+    background:#00C853;
+    color:white;
+    border:none;
+
+    padding:14px 25px;
+    border-radius:12px;
+
+    font-weight:600;
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+
+button:hover {
+    transform:translateY(-2px);
+    opacity:.9;
+}
+
+
+.response {
+
+    margin-top:20px;
+    padding:20px;
+
+    background:#11151f;
+    border-radius:12px;
+
+    min-height:60px;
+
+}
+
+
+@media(max-width:700px){
+
+body{
+padding:15px;
+}
+
+.charts{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+<div class="header fade">
+
+<div class="logo">
+PRIVATE WEALTH
+</div>
+
+<div>
+Portfolio Intelligence
+</div>
+
+</div>
+
+
+
+<!-- ===============================
+     ДАННЫЕ ПОРТФЕЛЯ
+================================ -->
+
+
+<script>
+
+
+// Массив активов клиента
+// Все данные встроены прямо в приложение
+
+const portfolio = [
+
+{
+name:"Сбер",
+sector:"Финансы",
+buy:250,
+price:310,
+shares:300,
+dividend:8500,
+
+history:[
+260,270,285,290,305,310
+]
+
+},
+
+
+{
+name:"Газпром",
+sector:"Энергетика",
+buy:160,
+price:145,
+shares:500,
+dividend:12000,
+
+history:[
+170,165,158,152,148,145
+]
+
+},
+
+
+{
+name:"Яндекс",
+sector:"Технологии",
+buy:3200,
+price:4100,
+shares:50,dividend:0,
+
+history:[
+3300,3500,3700,3900,4000,4100
+]
+
+},
+
+
+{
+name:"Лукойл",
+sector:"Энергетика",
+buy:6200,
+price:7200,
+shares:40,
+dividend:25000,
+
+history:[
+6500,6700,6900,7050,7150,7200
+]
+
+},
+
+
+{
+name:"TCS",
+sector:"Финансы",
+buy:2800,
+price:3500,
+shares:70,
+dividend:5000,
+
+history:[
+2900,3000,3200,3350,3450,3500
+]
+
+}
+
+];
+
+
+</script>
+<!-- ===============================
+     ОСНОВНОЙ ИНТЕРФЕЙС
+================================ -->
+
+<div class="fade">
+
+
+<h1>
+Инвестиционный портфель
+</h1>
+
+
+<!-- ===============================
+     ИТОГОВЫЕ ПОКАЗАТЕЛИ
+================================ -->
+
+<div class="card">
+
+
+<h2>Итого портфеля</h2>
+
+
+<div class="summary">
+
+
+<div class="metric">
+
+<span>Стоимость портфеля</span>
+
+<div class="value" id="totalValue">
+0 ₽
+</div>
+
+</div>
+
+
+
+<div class="metric">
+
+<span>Общая доходность</span>
+
+<div class="value green" id="totalProfit">
+0 %
+</div>
+
+</div>
+
+
+
+<div class="metric">
+
+<span>Дивидендный доход за год</span>
+
+<div class="value green" id="totalDividend">
+0 ₽
+</div>
+
+</div>
+
+
+<div class="metric">
+
+<span>Количество активов</span>
+
+<div class="value" id="assetCount">
+0
+</div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ===============================
+     ТАБЛИЦА АКТИВОВ
+================================ -->
+
+
+<div class="card">
+
+
+<h2>
+Состав портфеля
+</h2>
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>Актив</th>
+<th>Сектор</th>
+<th>Цена покупки</th>
+<th>Текущая цена</th>
+<th>Кол-во</th>
+<th>Доходность</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="assetTable">
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+
+<!-- ===============================
+     ГРАФИКИ
+================================ -->
+
+
+<div class="charts">
+
+
+<div class="card">
+
+<h2>
+Динамика портфеля
+</h2>
+
+<canvas id="portfolioChart"></canvas>
+
+</div>
+
+
+
+
+<div class="card">
+
+<h2>
+Распределение капитала
+</h2>
+
+<canvas id="sectorChart"></canvas>
+
+</div>
+
+
+
+
+<div class="card">
+
+<h2>
+Доходность активов
+</h2>
+
+<canvas id="profitChart"></canvas>
+
+</div>
+
+
+
+</div>
+
+
+
+<!-- ===============================
+     AI АССИСТЕНТ
+================================ -->
+
+
+<div class="card ai-box">
+
+
+<h2>
+AI Portfolio Assistant
+</h2>
+
+
+<p>
+Введите API ключ OpenAI для локального использования:
+</p>
+
+
+<input 
+id="apiKey"
+type="password"
+placeholder="sk-xxxxxxxxxxxxxxxx"
+>
+
+
+
+<textarea
+id="question"
+rows="4"
+placeholder="Например: Какая текущая стоимость Яндекса?"
+></textarea>
+
+
+
+<button onclick="askAI()">
+
+Спросить ИИ
+
+</button>
+
+
+
+<div class="response" id="aiResponse">
+
+Ответ появится здесь...
+
+</div>
+
+
+</div>
+
+
+
+</div>
+
+
+
+<script>
+
+
+// ===============================
+// РАСЧЁТЫ ПОРТФЕЛЯ
+// ===============================
+
+
+function calculatePortfolio(){
+
+
+let total=0;
+let invested=0;
+let dividends=0;
+
+
+portfolio.forEach(asset=>{
+
+
+total += asset.price * asset.shares;
+
+invested += asset.buy * asset.shares;
+
+dividends += asset.dividend;
+
+
+});
+
+
+
+let profit =
+((total-invested)/invested)*100;
+
+
+
+document.getElementById("totalValue")
+.innerHTML =
+total.toLocaleString("ru-RU")+" ₽";
+
+
+
+document.getElementById("totalProfit")
+.innerHTML =
+profit.toFixed(2)+" %";
+
+
+
+if(profit<0){
+
+document.getElementById("totalProfit")
+.className="value red";
+
+}
+
+
+
+document.getElementById("totalDividend")
+.innerHTML =
+dividends.toLocaleString("ru-RU")+" ₽";
+
+
+
+document.getElementById("assetCount")
+.innerHTML =
+portfolio.length;
+
+
+
+}
+
+
+
+calculatePortfolio();
+
+
+
+
+// ===============================
+// ЗАПОЛНЕНИЕ ТАБЛИЦЫ
+// ===============================
+
+
+const table =
+document.getElementById("assetTable");
+
+
+portfolio.forEach(asset=>{
+
+
+let profit =
+((asset.price-asset.buy)/asset.buy)*100;
+
+
+
+let row=document.createElement("tr");
+
+
+row.innerHTML=`
+
+<td>${asset.name}</td>
+
+<td>${asset.sector}</td>
+
+<td>${asset.buy.toLocaleString()} ₽</td>
+
+<td>${asset.price.toLocaleString()} ₽</td>
+
+<td>${asset.shares}</td>
+
+<td class="${profit>=0?'green':'red'}">
+
+${profit.toFixed(2)} %
+
+</td>
+
+`;
+
+
+
+table.appendChild(row);
+
+
+
+});
+
+
+
+
+
+// ===============================
+// ГРАФИК 1
+// ДИНАМИКА ВСЕГО ПОРТФЕЛЯ
+// ===============================
+
+
+
+const months =
+[
+"Янв",
+"Фев",
+"Мар",
+"Апр",
+"Май",
+"Июн"
+];
+
+
+let portfolioHistory=[];
+
+
+
+for(let i=0;i<6;i++){
+
+
+let value=0;
+
+
+portfolio.forEach(asset=>{
+
+
+value +=
+asset.history[i] *
+asset.shares;
+
+
+});
+
+
+portfolioHistory.push(value);
+
+
+}
+
+
+
+new Chart(
+
+document
+.getElementById("portfolioChart"),
+
+
+{
+
+type:"line",
+
+
+data:{
+
+
+labels:months,
+
+
+datasets:[{
+
+label:"Стоимость ₽",
+
+data:portfolioHistory,
+
+borderColor:"#00C853",backgroundColor:
+"rgba(0,200,83,.15)",
+
+fill:true,
+
+tension:.4
+
+}]
+
+
+},
+
+
+options:{
+
+
+plugins:{
+
+
+legend:{
+display:false
+}
+
+
+},
+
+
+scales:{
+
+
+x:{
+ticks:{
+color:"#aaa"
+}
+},
+
+
+y:{
+ticks:{
+color:"#aaa"
+}
+}
+
+
+}
+
+
+}
+
+
+}
+
+);
+
+
+
+
+
+// ===============================
+// ГРАФИК 2
+// СЕКТОРЫ
+// ===============================
+
+
+let sectors={};
+
+
+
+portfolio.forEach(asset=>{
+
+
+let value =
+asset.price*asset.shares;
+
+
+if(!sectors[asset.sector])
+sectors[asset.sector]=0;
+
+
+sectors[asset.sector]+=value;
+
+
+});
+
+
+
+new Chart(
+
+document
+.getElementById("sectorChart"),
+
+
+{
+
+
+type:"doughnut",
+
+
+data:{
+
+
+labels:Object.keys(sectors),
+
+
+datasets:[{
+
+
+data:Object.values(sectors)
+
+}]
+
+
+},
+
+
+options:{
+
+plugins:{
+
+
+legend:{
+
+labels:{
+
+color:"#fff"
+
+}
+
+}
+
+}
+
+
+}
+
+
+}
+
+);
+
+
+
+
+
+// ===============================
+// ГРАФИК 3
+// ДОХОДНОСТЬ АКТИВОВ
+// ===============================
+
+
+let profits =
+portfolio.map(a=>
+((a.price-a.buy)/a.buy*100)
+);
+
+
+
+new Chart(
+
+document
+.getElementById("profitChart"),
+
+
+{
+
+
+type:"bar",
+
+
+data:{
+
+
+labels:
+portfolio.map(a=>a.name),
+
+
+datasets:[{
+
+
+label:"Доходность %",
+
+
+data:profits,
+
+
+backgroundColor:"#00C853"
+
+
+}]
+
+
+},
+
+
+options:{
+
+
+plugins:{
+
+
+legend:{
+display:false
+}
+
+
+},
+
+
+scales:{
+
+
+x:{
+ticks:{
+color:"#aaa"
+}
+},
+
+
+y:{
+ticks:{
+color:"#aaa"
+}
+}
+
+
+}
+
+
+}
+
+
+}
+
+);
+
+
+
+</script><script>
+
+
+// ======================================
+// AI-АССИСТЕНТ OPENAI
+// ======================================
+//
+// ВАЖНО:
+// В реальном коммерческом приложении API-ключ
+// нельзя хранить в браузере.
+// Здесь реализована демонстрационная версия
+// для локального HTML-файла.
+//
+// ======================================
+
+
+async function askAI(){
+
+
+const key =
+document.getElementById("apiKey").value.trim();
+
+
+const question =
+document.getElementById("question").value.trim();
+
+
+
+const responseBox =
+document.getElementById("aiResponse");
+
+
+
+if(!key){
+
+responseBox.innerHTML =
+"Введите API-ключ OpenAI";
+
+return;
+
+}
+
+
+
+if(!question){
+
+responseBox.innerHTML =
+"Введите вопрос";
+
+return;
+
+}
+
+
+
+responseBox.innerHTML =
+"ИИ анализирует данные портфеля...";
+
+
+
+
+// Формируем безопасный контекст портфеля
+
+const portfolioContext =
+JSON.stringify(
+portfolio,
+null,
+2
+);
+
+
+
+const systemPrompt = `
+
+Вот данные портфеля клиента:
+
+${portfolioContext}
+
+
+Ответь на вопрос пользователя,
+используя только эти данные.
+
+Не давай инвестиционных советов,
+только факты и расчёты.
+
+Если вопрос не относится к данным портфеля —
+вежливо скажи, что отвечаешь только
+по портфелю.
+
+`;
+
+
+
+try{
+
+
+const result =
+await fetch(
+"https://api.openai.com/v1/chat/completions",
+{
+
+
+method:"POST",
+
+
+headers:{
+
+
+"Content-Type":
+"application/json",
+
+
+"Authorization":
+"Bearer "+key
+
+
+},
+
+
+body:JSON.stringify({
+
+model:"gpt-3.5-turbo",
+
+
+messages:[
+
+{
+
+role:"system",
+
+content:systemPrompt
+
+},
+
+{
+
+role:"user",
+
+content:question
+
+}
+
+],
+
+
+temperature:0.2
+
+
+})
+
+
+}
+
+);
+
+
+
+const data =
+await result.json();
+
+
+
+if(data.error){
+
+
+responseBox.innerHTML =
+"Ошибка API: "+
+data.error.message;
+
+
+return;
+
+}
+
+
+
+responseBox.innerHTML =
+data
+.choices[0]
+.message
+.content
+.replace(/\n/g,"<br>");
+
+
+
+}
+
+catch(error){
+
+
+responseBox.innerHTML =
+"Ошибка соединения: "+
+error.message;
+
+
+}
+
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>
